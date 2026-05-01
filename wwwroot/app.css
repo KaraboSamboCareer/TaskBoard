@@ -1,0 +1,101 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
+
+* {
+    font-family: 'Outfit', sans-serif;
+}
+
+html {
+    /* Fade background image to ~10% by overlaying a 90% opaque white gradient */
+    background: linear-gradient(rgba(255,255,255,0.97), rgba(255,255,255,0.97)), url("images/background.png") no-repeat center center fixed;
+    background-size: cover;
+
+    @apply min-h-screen;
+}
+
+.main-container {
+    transition: all 0.3s ease;
+    @apply mx-auto max-w-[90vw] md:max-w-3/5 mt-10;
+}
+
+
+.list-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    @apply flex flex-col mt-10;
+
+
+    li {
+        background-color: #e3e8ef;
+        transition: box-shadow 0.3s ease;
+        @apply p-3 rounded-xl items-center flex justify-between cursor-pointer;
+
+        &:hover {
+            box-shadow: 8px 8px 20px #e3e8ef;
+        }
+
+        .icon_wrapper {
+            background-color: #F8FAFC;
+            @apply size-8 flex items-center justify-center rounded-lg;
+
+            img {
+                @apply size-5;
+            }
+        }
+
+        .task_wrapper {
+            @apply flex items-center gap-4 font-semibold flex-1;
+
+            &:has(.description) {
+                @apply items-start;
+            }
+        }
+
+        .status_wrapper {
+            gap: 5px;
+            color: white;
+            @apply size-8 justify-center items-center flex rounded-lg;
+
+            img {
+                @apply size-4;
+            }
+        }
+
+        .description {
+            @apply font-light text-sm text-gray-600 md:w-3/4 ;
+        }
+
+        &.new {
+            background-color: #F5E8D5; /* Light Blue */
+            &:hover {
+                box-shadow: 8px 8px 20px #F5E8D5;
+            }
+
+            .icon_wrapper {
+                background-color: #E9A23B;
+            }
+        }
+
+        &.Completed {
+            background-color: #a0ecb1; /* Green */
+            &:hover {
+                box-shadow: 8px 8px 20px #a0ecb1;
+            }
+        }
+
+        &.InProgress {
+            background-color: #f5d565; /* Yellow */
+            &:hover {
+                box-shadow: 8px 8px 20px #f5d565;
+            }
+        }
+
+        &.Cancelled {
+            background-color: #f7d4d3; /* Pink */
+            &:hover {
+                box-shadow: 8px 8px 20px #f7d4d3;
+            }
+        }
+    }
+}

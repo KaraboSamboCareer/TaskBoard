@@ -1,0 +1,1 @@
+window.getInnerText = (el) => el.innerText;

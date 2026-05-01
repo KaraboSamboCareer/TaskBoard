@@ -1,0 +1,67 @@
+﻿@page "/"
+@using TaskBoard.Enums
+@using TaskBoard.Models
+@using TaskBoard.Services
+@inject TaskItemService TaskItemService
+@inject IJSRuntime JS
+
+<PageTitle>Task Board</PageTitle>
+
+<div class="main-container"> 
+    <div class="flex items-start gap-3">
+      <img src="images/Logo.svg" alt="Alternate Text"  class=""/>
+        <div>
+            <div class="flex gap-2">
+                <h1 @ref="boardTitleElement" 
+            @onblur="e => updateBoardTitle(e)" 
+            suppressContentEditableWarning="true" 
+            class="text-3xl font-semibold mb-2 flex gap-2 items-start" 
+            contenteditable="true">@_taskboardTitle </h1><span class=""><img class="inine size-4" src="images/pencil.svg" alt=""></span>
+            </div>
+            <p class="subheading">Tasks to keep organized</p>
+        </div>
+  </div>
+
+    @if(tasks is null)
+    {
+        <p>Loading</p>
+    }else
+    {
+        <ul class="list-container">
+            @foreach (var task in tasks)
+            {
+                <TaskItemView task="task" />
+            }
+            <li class="task-item new">
+                    <a href="/create" class="w-full">
+                        <div class="task_wrapper">
+                        <div class="icon_wrapper"><img src="images/Add_round_duotone.svg" alt="task icon" /></div>
+                        <p>Add new task</p>
+                    </div>
+                    </a>
+                </li>
+        </ul>
+    }
+
+</div>
+
+@code {
+    private ElementReference boardTitleElement;
+    private string _imagesPath = "images/";
+    public List<TaskItem>? tasks;
+    private string _taskboardTitle = "My Task Board";
+    protected override void OnInitialized()
+    {
+        tasks = TaskItemService.GetAll();
+    }
+
+
+   
+
+    private async Task updateBoardTitle(FocusEventArgs e)
+    {
+        _taskboardTitle = await JS.InvokeAsync<string>("getInnerText", boardTitleElement);
+        Console.WriteLine(_taskboardTitle);
+    }
+
+}

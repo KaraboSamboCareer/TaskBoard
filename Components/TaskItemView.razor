@@ -1,0 +1,67 @@
+﻿@using TaskBoard.Enums
+@using TaskBoard.Models
+
+
+    <a href="/edit/@task.Id" class="w-full">
+<li class="task-item @task.Status">
+                    <div class="task_wrapper">
+                        <div class="icon_wrapper"><img src="@task.Icon" alt="task icon" /></div>
+                        <div class="w-full">
+                            <h3>@task.Title</h3>
+                            @if(!string.IsNullOrEmpty(task.Description))
+                            {
+                                <p class="description">@task.Description</p>
+                             }
+                        </div>
+                    </div>
+                    @if (task.Status != Status.ToDo)
+                    {
+                        <div class="status_wrapper" style="background-color:@getStatusColor(task.Status)">
+                            <img src="@getStatusImage(task.Status)" alt="status icon" />
+                        </div>
+                    }
+                    
+                </li>
+</a>
+@code {
+
+    [Parameter]
+    public TaskItem task { get; set; } = null!;
+
+        private string _imagesPath = "images/";
+
+
+     public string getStatusImage(Status status)
+    {
+        return status switch
+        {
+            Status.Completed => $"{_imagesPath}Done_round_duotone.svg",
+            Status.InProgress => $"{_imagesPath}Time_atack_duotone.svg",
+            Status.Cancelled => $"{_imagesPath}close_ring_duotone.svg",
+            _ => ""
+        };
+    }
+
+    public string getStatusColor(Status status)
+    {
+        return status switch
+        {
+            Status.Completed => "#32D657",
+            Status.InProgress => "#E9A23B",
+            Status.Cancelled => "#DD524C",
+            _ => "#E3E8EF"
+        };
+    }
+
+    public string getTaskItemColor(Status status)
+    {
+        return status switch
+        {
+            Status.Completed => "#A0ECB1",
+            Status.InProgress => "#F5D565",
+            Status.Cancelled => "#DD524C",
+            _ => "#E3E8EF"
+        };
+    }
+
+}

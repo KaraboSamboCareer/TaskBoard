@@ -1,0 +1,206 @@
+﻿@page "/create"
+@page "/edit/{Id:guid}"
+@using System.Reflection.Emit
+@using TaskBoard.Components.shared
+@using TaskBoard.Enums
+@using TaskBoard.Models
+@using TaskBoard.Services
+@inject TaskItemService TaskItemService
+@rendermode InteractiveServer
+@inject NavigationManager Nav
+
+<PageTitle>@title</PageTitle>
+
+<RouteModal Visible="true" ReturnUrl="/">
+    <h2 class="text-xl font-bold mb-4 pr-6">@title</h2>
+
+    <EditForm Model="taskItem" FormName="TaskForm"   OnValidSubmit="HandleSubmit" class="relative h-full" Enhance>
+        <DataAnnotationsValidator />
+
+        <div class="flex flex-col gap-4">
+            <div>
+                <label class="text-sm text-gray-500">Task Name</label>
+                <InputText @bind-Value="taskItem.Title"
+                           class="mt-1 w-full border-2 border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <ValidationMessage For="@(() => taskItem.Title)" class="text-red-500 text-sm" />
+            </div>
+
+            <div>
+                <label class="text-sm text-gray-500">description</label>
+                <InputTextArea @bind-Value="taskItem.Description" aria-placeholder="Enter a short description"
+                               class="mt-1 w-full border-2 border-gray-300 rounded-lg px-3 py-2 h-32 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <ValidationMessage For="@(() => taskItem.Description)" class="text-red-500 text-sm" />
+            </div>
+
+            <div>
+                <label class="text-sm text-gray-500">Icon</label>
+                <InputRadioGroup Name="Icon" @bind-Value="taskItem.Icon">
+                    <div class="flex gap-4">
+                        @foreach (var icon in icons)
+                        {
+                            var currentIcon = icon;
+
+                            <label for="@currentIcon"
+                                   class=" cursor-pointer flex size-9 aspect-square items-center justify-center rounded-lg @(taskItem.Icon == currentIcon ? "bg-amber-300" : "bg-gray-300")">
+                                <img src="@currentIcon" alt="" class="size-4">
+                                <InputRadio Value="@currentIcon" Name="Icon" id="@currentIcon" class="sr-only" />
+                            </label>
+                        }
+                    </div>
+
+                </InputRadioGroup>
+                <ValidationMessage For="@(() => taskItem.Icon)" class="text-red-500 text-sm" />
+            </div>
+
+            @* ----------------------------------------------------- STATUS *@
+            <div>
+                <label class="text-sm text-gray-500">Status</label>
+                <InputRadioGroup @bind-Value="taskItem.Status">
+                    <div class="grid gap-2 grid-cols-2">
+                        @* In Progress *@
+                        <label
+                            class="border-2  rounded-xl cursor-pointer px-0.5 py-0.5 flex flex-1 items-center justify-between transition-colors duration-200 @(taskItem.Status == Status.InProgress ? "border-blue-600" : "border-gray-200")  hover:border-blue-600">
+                            <InputRadio Value="@Status.InProgress" class="sr-only" />
+                            <div class="flex gap-3 items-center">
+                                <div class="bg-[#E9A23B] size-9 rounded-lg flex items-center justify-center">
+                                    <img src="images/Time_atack_duotone.svg" alt="">
+                                </div>
+                                <p class="text-sm font-semibold">In Progress</p>
+                            </div>
+                            @if (taskItem.Status == Status.InProgress)
+                            {
+                                <div class="size-4 bg-blue-600 rounded-full flex item-center justify-center mr-3">
+                                    <img src="images/Done_round.svg" class="size-3 mx-auto my-auto" alt="">
+                                </div>
+                            }
+                        </label>
+
+                        @* Completed *@
+                        <label
+                            class="border-2  rounded-xl cursor-pointer px-0.5 py-0.5 flex flex-1 items-center justify-between transition-colors duration-200 hover:border-blue-600 @(taskItem.Status == Status.Completed ? "border-blue-600" : "border-gray-200")">
+                            <InputRadio Value="@Status.Completed" class="sr-only" />
+                            <div class="flex items-center gap-2">
+                                <div class="bg-[#32D657] size-9 rounded-lg flex items-center justify-center">
+                                    <img src="images/Done_round_duotone.svg" alt="">
+                                </div>
+                                <p class="text-sm font-semibold">Completed</p>
+                            </div>
+                            @if (taskItem.Status == Status.Completed)
+                            {
+                                <div class="size-4 bg-blue-600 rounded-full flex item-center justify-center mr-3">
+                                    <img src="images/Done_round.svg" class="size-3 mx-auto my-auto" alt="">
+                                </div>
+                            }
+                        </label>
+
+                        @* Wont Do *@
+                        <label
+                            class="border-2  rounded-xl cursor-pointer px-0.5 py-0.5 flex flex-1 items-center justify-between transition-colors duration-200 hover:border-blue-600 @(taskItem.Status == Status.Cancelled ? "border-blue-600" : "border-gray-200")">
+                            <InputRadio Value="@Status.Cancelled" class="sr-only" />
+                            <div class="flex items-center gap-3">
+                                <div class="bg-[#DD524C] size-9 rounded-lg flex items-center justify-center">
+                                    <img src="images/close_ring_duotone.svg" alt="">
+                                </div>
+                                <p class="text-sm font-semibold">Won't Do</p>
+                            </div>
+                            @if (taskItem.Status == Status.Cancelled)
+                            {
+                                <div class="size-4 bg-blue-600 rounded-full flex item-center justify-center mr-3">
+                                    <img src="images/Done_round.svg" class="size-3 mx-auto my-auto" alt="">
+                                </div>
+                            }
+                        </label>
+                    </div>
+
+                </InputRadioGroup>
+                <ValidationMessage For="@(() => taskItem.Status)" class="text-red-500 text-sm" />
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2 absolute bottom-10 right-0">
+                <button type="button"
+                        class="px-6 py-1 rounded-full border text-sm text-white hover:bg-gray-500 bg-gray-400 flex items-center gap-2 cursor-pointer"
+                        @onclick="() => handleDelete(taskItem.Id)">
+                    Delete <span><img src="images/Trash.svg" alt="" class="size-4"></span>
+                </button>
+                <button type="submit"
+                        class="text-sm flex items-center gap-2 px-6 py-1 rounded-full bg-blue-600 text-white hover:bg-blue-700">
+                    Save <span><img src="images/Done_round.svg" alt="" class="size-4"></span>
+                </button>
+            </div>
+        </div>
+    </EditForm>
+</RouteModal>
+
+@code {
+    [SupplyParameterFromForm(FormName = "TaskForm")]
+    private TaskItem taskItem { get; set; }
+
+    [Parameter]
+    public Guid? Id { get; set; }
+
+    private Status selectedStatus;
+    private string[] icons = {
+        "images/laptop_person.png",
+        "images/speech_balloon.png",
+        "images/coffee.png",
+        "images/man-lifting-weights.png",
+        "images/books.png",
+        "images/alarm_clock.png"
+    };
+
+    private string title = "New Task";
+
+    private void handleDelete(Guid id)
+    {
+        TaskItemService.DeleteTask(id);
+        Nav.NavigateTo("/");
+    }
+
+    private void HandleSubmit()
+    {
+        if(TaskItemService.GetById(taskItem.Id) is not null)
+        {
+            TaskItemService.UpdateTask(taskItem);
+        }
+        else
+        {
+            TaskItemService.AddTask(taskItem);
+        }
+        Nav.NavigateTo("/");
+    }
+
+    private void print(ChangeEventArgs e)
+    {
+        Console.WriteLine(e.Value);
+    }
+
+   
+
+    protected override void OnParametersSet()
+    {
+        if(Id is not null)
+        {
+            var existingTask = TaskItemService.GetById(Id.Value);
+            if(existingTask is not null)
+            {
+                taskItem = existingTask;
+                title = "Edit Task";
+            }
+            else {
+                Nav.NavigateTo("/");
+            }
+        } else
+        {
+            taskItem = new TaskItem();
+            taskItem.Icon = icons.First();
+            taskItem.Status = Status.ToDo;
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        
+    }
+
+     
+}
